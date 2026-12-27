@@ -84,11 +84,49 @@ t2 = {}
 t1[1],t1[2] = t2,t2
 asserteq( pretty.write(t1,""), [[{{},{}}]] )
 
+-- Check that write correctly print table with non number or string as keys
+
+t1 = { [true] = "boolean", [false] = "untrue", a = "a", b = "b", [1] = 1, [0] = 0 }
+asserteq( pretty.write(t1,""), [[{1,["false"]="untrue",["true"]="boolean",a="a",b="b",[0]=0}]] )
+
+
 -- Check number formatting
 asserteq(pretty.write({1/0, -1/0, 0/0, 1, 1/2}, ""), "{Inf,-Inf,NaN,1,0.5}")
 
-if _VERSION == "Lua 5.3" then
+if math.type then
     asserteq(pretty.write({1.0}, ""), "{1.0}")
 else
     asserteq(pretty.write({1.0}, ""), "{1}")
+end
+
+do  -- issue #203, item 3
+  local t = {}; t[t] = 1
+  pretty.write(t)  -- should not crash
+end
+
+
+do
+  local float = 1e100
+  local max_int = 9007199254740991 -- 1 << 53 - 1
+  local min_int = -9007199254740991
+
+  asserteq(pretty.write(float), "1.0e+100")
+  if math.type then
+    --There is no way to portably format with %d before 5.3
+    asserteq(pretty.write(min_int - 3), "-9007199254740994")
+    asserteq(pretty.write(max_int + 3), "9007199254740994")
+    asserteq(pretty.write(min_int), "-9007199254740991")
+    asserteq(pretty.write(max_int), "9007199254740991")
+  end
+end
+
+-- pretty.write fails if an __index metatable raises an error #257
+-- only applies to 5.3+ where iterators respect metamethods
+do
+  local t = setmetatable({},{
+    __index = function(self, key)
+      error("oops... couldn't find " .. tostring(key))
+    end
+  })
+  asserteq(pretty.write(t), "{\n}")
 end

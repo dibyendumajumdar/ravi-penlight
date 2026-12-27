@@ -1,6 +1,6 @@
 --------------
 -- PL loader, for loading all PL libraries, only on demand.
--- Whenever a module is implicitly accesssed, the table will have the module automatically injected.
+-- Whenever a module is implicitly accessed, the table will have the module automatically injected.
 -- (e.g. `_ENV.tablex`)
 -- then that module is dynamically loaded. The submodules are all brought into
 -- the table that is provided as the argument, or returned in a new table.
@@ -25,10 +25,12 @@ return function(env)
         config=true,pretty=true,data=true,func=true,text=true,
         operator=true,lapp=true,array2d=true,
         comprehension=true,xml=true,types=true,
-        test = true, app = true, file = true, class = true, List = true,
-        Map = true, Set = true, OrderedMap = true, MultiMap = true,
-        Date = true,
+        test = true, app = true, file = true, class = true,
+        luabalanced = true, permute = true, template = true,
+        url = true, compat = true,
         -- classes --
+        List = true, Map = true, Set = true,
+        OrderedMap = true, MultiMap = true, Date = true,
     }
     rawset(env,'utils',require 'pl.utils')
 
@@ -48,7 +50,7 @@ return function(env)
     if prevenvmt then
         _prev_index = prevenvmt.__index
         if prevenvmt.__newindex then
-            gmt.__index = prevenvmt.__newindex
+            gmt.__newindex = prevenvmt.__newindex
         end
     end
 

@@ -21,9 +21,9 @@ end
 function teste (e,rs,ve)
     local v = {}
     collect_values(e,v)
-    if #v > 0 then asserteq(v,ve,nil,2) end
+    if #v > 0 then asserteq(v,ve,nil,1) end
     local rep = repr(e)
-    asserteq(rep,rs)
+    asserteq(rep,rs, nil, 1)
 end
 
 teste(_1+_2('hello'),'_1 + _2(_C1)',{"hello"})
@@ -36,6 +36,28 @@ asserteq(instantiate(Or(Not(_1),_2))(true,true),true)
 
 teste(_1() + _2() + _3(),'_1() + _2() + _3()',30)
 asserteq(I(_1+_2)(10,20),30)
+
+teste(_1() - -_2() % _3(), '_1() - - _2() % _3()')
+teste((_1() - -_2()) % _3(), '(_1() - - _2()) % _3()')
+
+teste(_1() - _2() + _3(), '_1() - _2() + _3()')
+teste(_1() - (_2() + _3()), '_1() - (_2() + _3())')
+teste((_1() - _2()) + _3(), '_1() - _2() + _3()')
+
+teste(_1() .. _2() .. _3(), '_1() .. _2() .. _3()')
+teste(_1() .. (_2() .. _3()), '_1() .. _2() .. _3()')
+teste((_1() .. _2()) .. _3(), '(_1() .. _2()) .. _3()')
+
+teste(_1() ^ _2() ^ _3(), '_1() ^ _2() ^ _3()')
+teste(_1() ^ (_2() ^ _3()), '_1() ^ _2() ^ _3()')
+teste((_1() ^ _2()) ^ _3(), '(_1() ^ _2()) ^ _3()')
+
+teste(-_1() * _2(), '- _1() * _2()')
+teste(-(_1() * _2()), '- (_1() * _2())')
+teste((-_1()) * _2(), '- _1() * _2()')
+teste(-_1() ^ _2(), '- _1() ^ _2()')
+teste(-(_1() ^ _2()), '- _1() ^ _2()')
+teste((-_1()) ^ _2(), '(- _1()) ^ _2()')
 
 asserteq(instantiate(_1+_2)(10,20),30)
 
@@ -58,7 +80,7 @@ asserteq (map(_1:sub(1,2),{'one','four'}),{'on','fo'})
 --~ -- or you can do this using List:map
 asserteq( List({'one','four'}):map(_1:sub(1,2)), List{'on','fo'})
 
---~ -- note that Len can't be represented generally by #, since this can only be overriden by userdata
+--~ -- note that Len can't be represented generally by #, since this can only be overridden by userdata
 asserteq( map(Len(_1),{'one','four'}),  {3,4} )
 
 --~ -- simularly, 'and' and 'or' are not really operators in Lua, so we need a function notation for them

@@ -4,10 +4,11 @@
 -- or 'pl.seq.map' (a function reference); these cases must be distinguished
 -- and a Markdown link generated pointing to the LuaDoc file.
 
-require 'pl'
+local sip = require 'pl.sip'
+local stringx = require 'pl.stringx'
 
 local res = {}
-s = [[
+local s = [[
 (@see pl.bonzo.dog)
 remember about @see pl.bonzo
 
@@ -15,7 +16,7 @@ remember about @see pl.bonzo
 
 local _gsub_patterns = {}
 
-function gsub (s,pat,subst,start)
+local function gsub (s,pat,subst,start)
     local fpat = _gsub_patterns[pat]
     if not fpat then
         -- use SIP to generate a proper string pattern.
@@ -32,7 +33,7 @@ local mod = sip.compile '$v.$v'
 local fun = sip.compile '$v.$v.$v'
 
 for line in stringx.lines(s) do
-    line = gsub(line,'@see $p',function(see,path)
+    local newline = gsub(line,'@see $p',function(see,path)
         if fun(path,res) or mod(path,res) then
             local ret = ('[see %s](%s.%s.html'):format(path,res[1],res[2])
             if res[3] then
@@ -42,7 +43,7 @@ for line in stringx.lines(s) do
             end
         end
     end)
-    print(line)
+    print(newline)
 end
 
 

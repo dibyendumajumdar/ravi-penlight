@@ -4,7 +4,7 @@ local ops = require 'pl.operator'
 local List = require 'pl.List'
 local append,concat = table.insert,table.concat
 local compare,find_if,compare_no_order,imap,reduce,count_map = tablex.compare,tablex.find_if,tablex.compare_no_order,tablex.imap,tablex.reduce,tablex.count_map
-local unpack = utils.unpack
+local unpack = table.unpack
 
 function bindval (self,val)
     rawset(self,'value',val)
@@ -135,12 +135,13 @@ function fold (e)
                 local res = {}
                 if npe then append(res,npe) end
                 for val,count in pairs(count_map(pe,equals)) do
+                    local nval = val
                     if count > 1 then
-                        if op == '*' then val = val ^ count
-                        else val = val * count
+                        if op == '*' then nval = nval ^ count
+                        else nval = nval * count
                         end
                     end
-                    append(res,val)
+                    append(res,nval)
                 end
                 if #res == 1 then return res[1] end
                 return PE{op=op,unpack(res)}
